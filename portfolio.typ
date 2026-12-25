@@ -57,6 +57,37 @@
 ]
 #pagebreak()
 
+#let works = csv("works/index.csv", row-type: dictionary)
+#for title in works.map(row => row.series).dedup() {
+  let series = works.filter(row => row.series == title)
+  let first = series.first()
+  let columns = if series.len() <= 4 { 2 } else { 3 }
+  let height = if columns == 2 { 106mm } else { 66mm }
+  let source = if first.series_url.contains("instagram.com") { "Instagram" } else { "pinsky.studio" }
+
+  set text(font: "JetBrains Mono", fill: white)
+  pad(x: 12mm, y: 12mm)[
+    #text(size: 18pt, weight: "bold", title)
+    #v(2mm)
+    #text(size: 10pt, fill: silver)[
+      #first.published #h(3mm) / #h(3mm) #series.len() #h(1mm) obras · works
+      #h(1fr) #link(first.series_url, underline(source))
+    ]
+    #v(7mm)
+    #grid(
+      columns: (1fr,) * columns,
+      column-gutter: 4mm,
+      row-gutter: 5mm,
+      ..series.map(work => [
+        #link(work.source_image, image(work.image, width: 100%, height: height, fit: "contain"))
+        #v(1mm)
+        #text(size: 9pt, fill: silver, work.position)
+      ]),
+    )
+  ]
+  pagebreak()
+}
+
 #for row in pinsky_three_csv.slice(1) {
   let description_parts = row.at(1).split("\n")
   let title = description_parts.at(0)
